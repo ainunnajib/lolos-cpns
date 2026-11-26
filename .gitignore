@@ -39,8 +39,12 @@ captures/
 .idea/
 
 # Keystore files (IMPORTANT: don't commit actual keystores with passwords)
-# *.jks
-# *.keystore
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
 
 # External native build folder generated in Android Studio 2.2 and later
 .externalNativeBuild
