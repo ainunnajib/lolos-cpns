@@ -6,6 +6,13 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val releaseSigning = listOf(
+    "ANDROID_UPLOAD_KEYSTORE",
+    "ANDROID_UPLOAD_STORE_PASSWORD",
+    "ANDROID_UPLOAD_KEY_ALIAS",
+    "ANDROID_UPLOAD_KEY_PASSWORD",
+).map { providers.environmentVariable(it).orNull }
+
 android {
     namespace = "com.cpns.lolos"
     compileSdk = 35
@@ -26,11 +33,13 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file("../keystore/cpns-lolos-release.jks")
-            storePassword = "cpnslolos123"
-            keyAlias = "cpns-lolos"
-            keyPassword = "cpnslolos123"
+        if (releaseSigning.all { !it.isNullOrBlank() }) {
+            create("release") {
+                storeFile = rootProject.file(releaseSigning[0]!!)
+                storePassword = releaseSigning[1]
+                keyAlias = releaseSigning[2]
+                keyPassword = releaseSigning[3]
+            }
         }
     }
 
@@ -38,7 +47,7 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            signingConfig = signingConfigs.getByName("release")
+            signingConfig = signingConfigs.findByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
